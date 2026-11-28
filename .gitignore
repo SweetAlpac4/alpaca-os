@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+*.sqlite*
+*.log
+alpaca-os-export*.json
+.agents/
+.aws/
+.codex/
+*.bundle
