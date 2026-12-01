@@ -18,6 +18,7 @@ from .desktop import APP_ID, blur_settings, exclude_from_blur, trash_repo_folder
 from .inventory import commit_history, config_files, github_repo, inspect_repo_for_trash, read_config, scan, top_level_repositories
 from .setup_categories import CATEGORIES, setup_category
 from .storage import Store, write_json
+from .themes import DEFAULT_THEME, THEMES, resolve_theme, theme_css
 
 
 TYPES = ["Unclassified", "My project", "Fork", "Reference", "Experiment"]
@@ -173,12 +174,11 @@ class AlpacaOS(Gtk.Application):
             return
         settings = Gtk.Settings.get_default()
         use_solid_theme(settings)
-        settings.set_property("gtk-application-prefer-dark-theme", True)
-        theme = settings.get_property("gtk-theme-name").lower()
-        self.theme_class = "tahoe-dark" if "mactahoe-dark" in theme else "tahoe-light" if "mactahoe-light" in theme else ""
-        provider = Gtk.CssProvider()
-        provider.load_from_path(str(Path(__file__).with_name("style.css")))
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        self.theme_provider = Gtk.CssProvider()
+        self.apply_theme(DEFAULT_THEME)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), self.theme_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
+        )
         Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).add_search_path(str(Path(__file__).with_name("icons")))
         Gtk.Window.set_default_icon_name(APP_ID)
         self.window = Gtk.ApplicationWindow(application=self, title="Alpaca OS", default_width=1180, default_height=790)
@@ -197,6 +197,7 @@ class AlpacaOS(Gtk.Application):
             self.window.present()
             return
         self.window.add_css_class("compact" if self.data["compact"] else "comfortable")
+        self.apply_theme(resolve_theme(self.data["theme"]))
 
         overlay = Gtk.Overlay()
         self.window.set_child(overlay)
@@ -282,8 +283,11 @@ class AlpacaOS(Gtk.Application):
 
     def style_window(self, window):
         window.add_css_class("alpaca-window")
-        if self.theme_class:
-            window.add_css_class(self.theme_class)
+
+    def apply_theme(self, theme):
+        _, dark, _ = THEMES[theme]
+        Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", dark)
+        self.theme_provider.load_from_data(theme_css(theme))
 
     def save(self, **changes):
         try:
@@ -1422,6 +1426,25 @@ class AlpacaOS(Gtk.Application):
 
     def settings(self):
         self.heading("Settings", "Scan folders, project matching, and desktop appearance")
+        appearance = self.panel()
+        appearance.append(label("Appearance", "section-title"))
+        theme_ids = list(THEMES)
+        themes = dropdown([name for name, _, _ in THEMES.values()])
+        themes.set_selected(theme_ids.index(resolve_theme(self.data["theme"])))
+
+        def change_theme(widget, _property):
+            current = resolve_theme(self.data["theme"])
+            selected = theme_ids[widget.get_selected()]
+            if selected != current:
+                if self.save(theme=selected):
+                    self.apply_theme(selected)
+                else:
+                    widget.set_selected(theme_ids.index(current))
+
+        themes.connect("notify::selected", change_theme)
+        form_field(appearance, "App theme", themes)
+        self.content.append(appearance)
+
         panel = self.panel()
         self.content.append(panel)
         detected_owner = self.inventory.get("detected_github_owner", "")

@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .themes import DEFAULT_THEME
+
 
 def data_dir():
     return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "alpaca-os"
@@ -21,6 +23,7 @@ DEFAULTS = {
     "github_owner": "",
     "roots": [],
     "compact": False,
+    "theme": DEFAULT_THEME,
 }
 
 

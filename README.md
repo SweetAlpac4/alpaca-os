@@ -112,8 +112,9 @@ The export contains item names, categories, package sources, distro information,
 - Clicking a repository name toggles its selection.
 - Dragging the Overview divider adjusts the dashboard columns.
 - The header's list button switches to extra compact rows and remembers the preference.
+- **Settings → Appearance → App theme** switches palettes immediately and remembers the selection. Choose Alpaca Dark, GitHub Light or Dark, Catppuccin Mocha, Tokyo Night, macOS Light or Dark, Dracula, or Nord.
 
-Alpaca OS uses dark surfaces, restrained blue accents, and bundled Phosphor icons. Interface text uses Adwaita Sans, while headings and Git metadata use MesloLGS NF, with fallback fonts when those families are unavailable.
+The default Alpaca Dark palette uses dark surfaces and restrained blue accents. Alpaca OS includes Phosphor icons and uses Adwaita Sans for interface text and MesloLGS NF for headings and Git metadata, with fallback fonts when those families are unavailable.
 
 When MacTahoe is active and its matching solid variant is installed, the app uses that variant as its underlying GTK theme.
 
